@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Will you be my Valentine?</title>
+
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden; /* Prevents scrollbars when button moves */
+      padding: 16px;
+    }
+
+    /* Floating hearts background */
+    body::before {
+      content: "💖 💕 💞 💓";
+      position: fixed;
+      top: -20px;
+      left: 0;
+      width: 100%;
+      font-size: 40px;
+      animation: floatHearts 12s linear infinite;
+      opacity: 0.25;
+      text-align: center;
+      pointer-events: none;
+    }
+    @keyframes floatHearts {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(120vh); }
+    }
+
+    /* Canvas for confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(600px, 92vw);
+      padding: 30px 20px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      z-index: 10;
+    }
+
+    /* Cute SVG Art */
+    .art {
+      width: min(220px, 60vw);
+      margin: 0 auto 10px;
+      display: block;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
+    }
+
+    /* Beating heart animation inside SVG */
+    .art .heart-shape {
+      animation: beat 1s infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    h1 {
+      font-size: clamp(24px, 5vw, 40px);
+      color: #333;
+      margin: 12px 0 24px;
+    }
+
+    /* Area where buttons live */
+    .button-zone {
+      position: relative;
+      width: 100%;
+      height: 120px; /* Space for the button to jump around */
+      margin: 0 auto;
+    }
+
+    button {
+      position: absolute; /* Allows moving them with top/left */
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,.15);
+      transition: transform 0.2s, background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn {
+      left: 50%;
+      top: 50%;
+      transform: translate(-140%, -50%); /* Start slightly left of center */
+      background: var(--yes);
+      color: #fff;
+    }
+    #yesBtn:hover { background: var(--yesHover); }
+
+    #noBtn {
+      left: 50%;
+      top: 50%;
+      transform: translate(40%, -50%); /* Start slightly right of center */
+      background: #e5e7eb;
+      color: #111827;
+      transition: top 0.3s ease, left 0.3s ease; /* Smooth movement */
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Hidden Result Section */
+    .result {
+      display: none;
+      margin-top: 18px;
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result h2 {
+      font-size: clamp(28px, 5vw, 42px);
+      margin: 10px 0;
+      color: #ff3b7a;
+    }
+
+    .gif-container {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .gif-container img {
+      width: 100%;
+      display: block;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+    <!-- Cute Bear SVG -->
+    <svg class="art" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- Bear Head -->
+      <circle cx="200" cy="180" r="80" fill="#f4c2a8"/>
+      <!-- Ears -->
+      <circle cx="130" cy="120" r="30" fill="#f4c2a8"/>
+      <circle cx="270" cy="120" r="30" fill="#f4c2a8"/>
+      <circle cx="130" cy="120" r="15" fill="#eeb190"/>
+      <circle cx="270" cy="120" r="15" fill="#eeb190"/>
+      <!-- Eyes -->
+      <circle cx="170" cy="165" r="8" fill="#333"/>
+      <circle cx="230" cy="165" r="8" fill="#333"/>
+      <!-- Nose/Mouth -->
+      <circle cx="200" cy="190" r="12" fill="#fff"/>
+      <circle cx="200" cy="188" r="5" fill="#333"/>
+      <path d="M200 193 L200 200 M195 200 Q200 205 205 200" stroke="#333" stroke-width="2" fill="none"/>
+      <!-- Floating Heart -->
+      <path class="heart-shape" d="M200 90 C180 60 140 70 140 105 C140 140 200 180 200 180 C200 180 260 140 260 105 C260 70 220 60 200 90 Z" fill="#ff4d7d"/>
+    </svg>
+
+    <h1 id="question">Will you be my Valentine?</h1>
+
+    <!-- Interaction Zone -->
+    <section class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </section>
+
+    <div class="hint" id="hint">Try hitting "No"... I dare you!</div>
+
+    <!-- Result / Success Message -->
+    <section class="result" id="result">
+      <h2>YAY! I knew it! ❤️</h2>
+      <div class="gif-container">
+        <!-- Cute excitement GIF -->
+        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Excited Cat">
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // -- Elements --
+    const zone = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+    const question = document.getElementById("question");
+    
+    const confettiCanvas = document.getElementById("confettiCanvas");
+
+    // -- Confetti Setup --
+    function resizeConfettiCanvas() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      confettiCanvas.width = window.innerWidth * dpr;
+      confettiCanvas.height = window.innerHeight * dpr;
+      confettiCanvas.style.width = "100vw";
+      confettiCanvas.style.height = "100vh";
+    }
+    resizeConfettiCanvas();
+    window.addEventListener("resize", resizeConfettiCanvas);
+
+    const confettiInstance = confetti.create(confettiCanvas, {
+      resize: true,
+      useWorker: true
+    });
+
+    function fireConfetti() {
+      // Cannon 1
+      confettiInstance({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+      // Cannon 2 (delayed)
+      setTimeout(() => {
+        confettiInstance({
+          particleCount: 150,
+          spread: 100,
+          origin: { y: 0.6 }
+        });
+      }, 300);
+      
+      // Continuous rain for a few seconds
+      const end = Date.now() + 2000;
+      (function frame() {
+        confettiInstance({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 }
+        });
+        confettiInstance({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    // -- Interaction Logic --
+
+    // 1. "Yes" Button Click
+    yesBtn.addEventListener("click", () => {
+      // Hide buttons and text
+      zone.style.display = "none";
+      hint.style.display = "none";
+      question.innerText = "Best decision ever! 🥰";
+      
+      // Show result
+      result.style.display = "block";
+      
+      // Fire confetti
+      fireConfetti();
+    });
+
+    // 2. "No" Button Run Away Logic
+    function moveNoBtn() {
+      // Get container and button dimensions
+      const containerRect = zone.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Calculate max valid positions
+      const maxX = containerRect.width - btnRect.width;
+      const maxY = containerRect.height - btnRect.height;
+
+      // Random position
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      // We use 'left' and 'top' to move it, and reset transform to 0
+      noBtn.style.transform = "none"; 
+      noBtn.style.left = randomX + "px";
+      noBtn.style.top = randomY + "px";
+    }
+
+    // Desktop: Run on hover
+    noBtn.addEventListener("mouseenter", moveNoBtn);
+
+    // Mobile: Run on touch (so they can't tap it)
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault(); // prevents click
+      moveNoBtn();
+    });
+
+  </script>
+</body>
+</html>
